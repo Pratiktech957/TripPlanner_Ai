@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTrip AI 🌍</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🧠 SmartTrip AI</div>
+            <div class="nav-btns">
+                <button class="btn btn-secondary" onclick="showMemory()">📜 Memory</button>
+                <button class="btn btn-secondary" onclick="showProfile()">👤 Profile</button>
+                <button class="btn btn-emergency" onclick="showEmergencyLocator()">🚨 Emergency</button>
+                <button class="btn btn-speech" onclick="showChatbot()">💬 Assistant</button>
+            </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- Input Card -->
+            <div class="card">
+                <h2 class="card-title">✈️ Plan Your Trip</h2>
+
+                <div class="language-selector">
+                    <span>🌐</span>
+                    <select class="form-select" id="languageSelect" onchange="updateLanguage()">
+                        <option value="auto">Auto-detect Language</option>
+                        <option value="english">English</option>
+                        <option value="spanish">Español</option>
+                        <option value="french">Français</option>
+                        <option value="german">Deutsch</option>
+                        <option value="hindi">हिन्दी</option>
+                        <option value="arabic">العربية</option>
+                        <option value="chinese">中文</option>
+                        <option value="japanese">日本語</option>
+                        <option value="korean">한국어</option>
+                        <option value="portuguese">Português</option>
+                        <option value="italian">Italiano</option>
+                        <option value="russian">Русский</option>
+                    </select>
+                </div>
+
+                <form id="mainForm">
+                    <div class="form-group">
+                        <label class="form-label">Destination *</label>
+                        <input type="text" class="form-input" id="destination" placeholder="e.g., Tokyo, Paris, Bali"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Days *</label>
+                        <input type="number" class="form-input" id="days" placeholder="How many days?" min="1" max="365"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Travel Style</label>
+                        <select class="form-select" id="travelStyle">
+                            <option value="">Select your style</option>
+                            <option value="budget">💰 Budget</option>
+                            <option value="luxury">🌟 Luxury</option>
+                            <option value="adventure">🏔️ Adventure</option>
+                            <option value="cultural">🎨 Cultural</option>
+                            <option value="relaxation">🏖️ Relaxation</option>
+                            <option value="family">👨‍👩‍👧‍👦 Family</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Budget (USD)</label>
+                        <input type="number" class="form-input" id="budget" placeholder="e.g., 2000">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Travelers</label>
+                        <input type="number" class="form-input" id="travelers" value="1" min="1" max="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Preferences</label>
+                        <textarea class="form-textarea" id="preferences"
+                            placeholder="Tell us what you love... food preferences, activities, interests..."></textarea>
+                    </div>
+
+                    <div class="speech-controls">
+                        <button type="button" class="speech-btn btn-speech" onclick="startSpeechInput()" id="speechBtn">
+                            🎤 Speak
+                        </button>
+                        <button type="button" class="speech-btn btn-secondary" onclick="speakOutput()" id="speakBtn">
+                            🔊 Read Aloud
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;"
+                        id="generateBtn">
+                        🚀 Generate Trip Plan
+                    </button>
+                </form>
+
+                <div class="quick-actions">
+                    <button class="btn btn-secondary" onclick="getWeather()">☁️ Weather</button>
+                    <button class="btn btn-secondary" onclick="getEmergency()">📋 Emergency Info</button>
+                    <button class="btn btn-secondary" onclick="openFeature('packing')">🎒 Packing</button>
+                    <button class="btn btn-secondary" onclick="openFeature('culture')">🏛️ Culture</button>
+                </div>
+            </div>
+
+            <!-- Output Card -->
+            <div class="card">
+                <h2 class="card-title">🗺️ Your AI Travel Plan</h2>
+                <div class="output" id="output">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Welcome to SmartTrip AI!</p>
+                        <p style="color: var(--text-dim); margin-top: 10px;">Your intelligent travel companion powered
+                            by advanced AI</p>
+                        <p style="color: var(--text-dim); margin-top: 10px;">Enter your destination to get started ✈️
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="card">
+            <h2 class="card-title">✨ Advanced Features</h2>
+            <div class="features">
+                <div class="feature-card" onclick="openFeature('budget')">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-title">Budget Planning</div>
+                    <div class="feature-desc">AI-powered cost breakdown & optimization</div>
+                </div>
+                <div class="feature-card" onclick="openFeature('packing')">
+                    <div class="feature-icon">🎒</div>
+                    <div class="feature-title">Smart Packing</div>
+                    <div class="feature-desc">Personalized packing recommendations</div>
+                </div>
+                <div class="feature-card" onclick="openFeature('culture')">
+                    <div class="feature-icon">🏛️</div>
+                    <div class="feature-title">Culture & Safety</div>
+                    <div class="feature-desc">Local customs & safety insights</div>
+                </div>
+                <div class="feature-card" onclick="openFeature('health')">
+                    <div class="feature-icon">❤️</div>
+                    <div class="feature-title">Health & Food</div>
+                    <div class="feature-desc">Medical advice & culinary guide</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-title">💬 SmartTrip Assistant</div>
+                <button class="chatbot-close" onclick="hideChatbot()">✕</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message message-bot">
+                    Hello! I'm your SmartTrip AI assistant. I can help you with travel planning, answer questions about
+                    destinations, provide cultural insights, and much more. How can I assist you today?
+                </div>
+            </div>
+            <div class="chatbot-input-container">
+                <textarea class="chatbot-input" id="chatbotInput" placeholder="Ask me anything about travel..."
+                    rows="1"></textarea>
+                <button class="chatbot-send" id="chatbotSend" onclick="sendChatMessage()">➤</button>
+            </div>
+        </div>
+        <button class="chatbot-toggle" onclick="toggleChatbot()">💬</button>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script src="src/js/script.js"></script>
+</body>
+
+</html>
